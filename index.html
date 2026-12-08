@@ -4,8 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101715">
-  <meta name="description" content="Shopee Pro — Tạo kịch bản, prompt video review Shopee, lọc ảnh Mắt AI và dựng video AI trực tiếp trên trình duyệt.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23b7ef6b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='900' fill='%2317210f'%3ES%3C/text%3E%3C/svg%3E">
   <title>Shopee Pro — Tạo Video AI Shopee</title>
   <style>
     :root {
@@ -733,7 +731,7 @@
                 <span>Đăng nhập tài khoản Google Flow</span>
                 <span class="mini-badge" id="flowSessionBadge">Chưa ĐN</span>
               </div>
-              <p class="hint" id="flowSessionHint">Đăng nhập 1 lần lưu trong <code>flow_profile</code>. Đóng cửa sổ sau khi đăng nhập để Selenium tự chạy tạo video. <span class="mini-badge" id="flowSeleniumBadge">Selenium: kiểm tra...</span></p>
+              <p class="hint">Đăng nhập 1 lần lưu trong <code>flow_profile</code>. Đóng cửa sổ sau khi đăng nhập để Selenium tự chạy tạo video. <span class="mini-badge" id="flowSeleniumBadge">Selenium: kiểm tra...</span></p>
               <div class="url-wrap">
                 <input id="flowUrlInput" type="url" value="https://flow.google.com" placeholder="https://flow.google.com">
                 <button class="open-button" type="button" id="flowLoginBtn">Đăng nhập</button>
@@ -753,7 +751,7 @@
                 <span>Đăng nhập tài khoản Muse AI</span>
                 <span class="mini-badge" id="museSessionBadge">Chưa ĐN</span>
               </div>
-              <p class="hint" id="museSessionHint">Đăng nhập 1 lần lưu trong <code>muse_profile</code>. Đóng cửa sổ sau khi đăng nhập để Selenium tự chạy tạo video. <span class="mini-badge" id="museSeleniumBadge">Selenium: kiểm tra...</span></p>
+              <p class="hint">Đăng nhập 1 lần lưu trong <code>muse_profile</code>. Đóng cửa sổ sau khi đăng nhập để Selenium tự chạy tạo video. <span class="mini-badge" id="museSeleniumBadge">Selenium: kiểm tra...</span></p>
               <div class="url-wrap">
                 <input id="museUrlInput" type="url" value="https://muse.ai" placeholder="https://muse.ai">
                 <button class="primary-button" type="button" id="museLoginBtn">Đăng nhập</button>
@@ -764,7 +762,7 @@
               </div>
             </div>
 
-            <div class="auth-subcard" id="museApiSubcard">
+            <div class="auth-subcard">
               <div class="auth-subcard-title">
                 <span>Muse API Key (tùy chọn)</span>
                 <span class="mini-badge" id="museApiBadge">Chưa lưu</span>
@@ -777,7 +775,7 @@
           </div>
 
           <!-- Selenium Headless & Engine Preference -->
-          <div class="auth-subcard" id="autoEngineCard" style="gap:7px;">
+          <div class="auth-subcard" style="gap:7px;">
             <div class="auth-subcard-title">
               <span>Chế độ chạy tự động</span>
               <span class="mini-badge ok">Tự lưu</span>
@@ -796,7 +794,7 @@
           </div>
 
           <!-- Optional 1-Time Shopee Login for Full Gallery Scraping -->
-          <div class="auth-subcard" id="shopeeLoginCard" style="gap:6px;">
+          <div class="auth-subcard" style="gap:6px;">
             <div class="auth-subcard-title">
               <span>Đăng nhập Shopee (tùy chọn lấy đủ ảnh)</span>
               <span class="mini-badge" id="shopeeSessionBadge">Chưa ĐN</span>
@@ -1009,7 +1007,6 @@
           <button class="open-button" style="min-height:28px;padding:0 8px;font-size:10px;" type="button" id="importLatestDownloadBtn" title="Nạp MP4 mới nhất từ Downloads">↓ Nạp</button>
           <label class="secondary-button" for="videoFileInput" style="cursor:pointer;min-height:28px;padding:0 8px;font-size:10px;" title="Chọn video từ máy">+ File</label>
           <input class="file-input-hidden" id="videoFileInput" type="file" accept="video/*">
-          <input class="file-input-hidden" id="slotVideoFileInput" type="file" accept="video/*">
         </div>
 
         <!-- 1-ROW COMPACT SCENE BACKGROUND & FACE SELECTOR -->
@@ -1065,14 +1062,13 @@
 
       var STORAGE_KEY = "clipmax-studio-projects-v1";
       var PREFS_KEY = "clipmax-studio-prefs-v1";
-      var BROWSER_KEY_STORAGE = "clipmax-studio-gemini-key-v1";
       var visionCandidates = [];
       var selectedVisionIndex = -1;
       var GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
       var HAS_LOCAL_SERVER = (window.location.protocol === "http:" || window.location.protocol === "https:") &&
         (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
+      var BROWSER_KEY_STORAGE = "shopee-pro-browser-apikey-v1";
       var browserApiKey = "";
-      var pendingSlotImportId = "";
       var loadedProjects = [];
       var currentProject = null;
       var selectedTool = "flow";
@@ -1157,17 +1153,10 @@
       function titleFromShopeeUrl(rawUrl) {
         try {
           var u = new URL(rawUrl);
-          var host = u.hostname.toLowerCase();
-          if (host === "shp.ee" || host.endsWith(".shp.ee") || host === "s.shopee.vn") {
-            return "Sản phẩm Shopee";
-          }
-          var seg = decodeURIComponent(u.pathname.split("/").filter(Boolean).pop() || "");
+          var seg = decodeURIComponent(u.pathname.split("/").pop() || "");
           var m = seg.match(/^(.*?)-i\.\d+(?:\.\d+)?$/i);
           if (m && m[1]) {
             return m[1].replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
-          }
-          if (!seg || /^\d+$/.test(seg) || seg.toLowerCase() === "product") {
-            return "Sản phẩm Shopee";
           }
           return seg.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Sản phẩm Shopee";
         } catch (e) {
@@ -1223,9 +1212,8 @@
           if (!s) return;
           try {
             var u = new URL(s);
-            var h = u.hostname.toLowerCase();
             if ((u.protocol === "https:" || u.protocol === "http:") &&
-                (h === "shopee.vn" || h.endsWith(".shopee.vn") || h === "shp.ee" || h.endsWith(".shp.ee"))) {
+                (u.hostname === "shopee.vn" || u.hostname.toLowerCase().endsWith(".shopee.vn"))) {
               if (valid.indexOf(s) === -1) valid.push(s);
             }
           } catch (e) {
@@ -1297,29 +1285,8 @@
         topMuse.textContent = "Muse AI: " + (authState.muse_logged_in ? "Đã lưu phiên" : (authState.muse_api_connected ? "Đã lưu key" : "Chưa đăng nhập"));
 
         var topShopee = document.getElementById("topShopeeStatus");
-        topShopee.hidden = !HAS_LOCAL_SERVER;
         topShopee.classList.toggle("connected", !!authState.shopee_logged_in);
         topShopee.textContent = "Shopee: " + (authState.shopee_logged_in ? "Đã lưu phiên" : "Chưa ĐN");
-
-        var autoEngineCard = document.getElementById("autoEngineCard");
-        if (autoEngineCard) autoEngineCard.hidden = !HAS_LOCAL_SERVER;
-        var shopeeLoginCard = document.getElementById("shopeeLoginCard");
-        if (shopeeLoginCard) shopeeLoginCard.hidden = !HAS_LOCAL_SERVER;
-        var museApiSubcard = document.getElementById("museApiSubcard");
-        if (museApiSubcard) museApiSubcard.hidden = !HAS_LOCAL_SERVER;
-        var importBtn = document.getElementById("importLatestDownloadBtn");
-        if (importBtn) importBtn.hidden = !HAS_LOCAL_SERVER;
-        if (!HAS_LOCAL_SERVER) {
-          saveStatus.textContent = "Web Online · Lưu trình duyệt";
-          var flowLoginBtn = document.getElementById("flowLoginBtn");
-          if (flowLoginBtn) flowLoginBtn.textContent = "Mở Flow ↗";
-          var museLoginBtn = document.getElementById("museLoginBtn");
-          if (museLoginBtn) museLoginBtn.textContent = "Mở Muse ↗";
-          var flowHint = document.getElementById("flowSessionHint");
-          if (flowHint) flowHint.textContent = "Bản Web Online: bấm Mở Flow ↗ để tạo video bằng prompt đã tự chép sang tab mới.";
-          var museHint = document.getElementById("museSessionHint");
-          if (museHint) museHint.textContent = "Bản Web Online: bấm Mở Muse ↗ để tạo video bằng prompt đã tự chép sang tab mới.";
-        }
 
         var shBadge = document.getElementById("shopeeSessionBadge");
         shBadge.textContent = authState.shopee_logged_in ? "Đã ĐN ✓" : "Chưa ĐN";
@@ -1355,14 +1322,14 @@
         var flowSessionBadge = document.getElementById("flowSessionBadge");
         flowSessionBadge.textContent = authState.flow_logged_in ? "Đã ĐN" : "Chưa ĐN";
         flowSessionBadge.className = "mini-badge" + (authState.flow_logged_in ? " ok" : "");
-        document.getElementById("flowLogoutBtn").hidden = !HAS_LOCAL_SERVER || !authState.flow_logged_in;
-        document.getElementById("openFlowShortcutBtn").hidden = !HAS_LOCAL_SERVER || !authState.flow_shortcut_found;
+        document.getElementById("flowLogoutBtn").hidden = !authState.flow_logged_in;
+        document.getElementById("openFlowShortcutBtn").hidden = !authState.flow_shortcut_found;
         if (authState.flow_url) document.getElementById("flowUrlInput").value = authState.flow_url;
 
         var museSessionBadge = document.getElementById("museSessionBadge");
         museSessionBadge.textContent = authState.muse_logged_in ? "Đã ĐN" : "Chưa ĐN";
         museSessionBadge.className = "mini-badge" + (authState.muse_logged_in ? " ok" : "");
-        document.getElementById("museLogoutBtn").hidden = !HAS_LOCAL_SERVER || !authState.muse_logged_in;
+        document.getElementById("museLogoutBtn").hidden = !authState.muse_logged_in;
         if (authState.muse_url) document.getElementById("museUrlInput").value = authState.muse_url;
 
         var museApiBadge = document.getElementById("museApiBadge");
@@ -1401,27 +1368,18 @@
         });
       }
 
-      function loadBrowserApiKey() {
-        try {
-          var saved = localStorage.getItem(BROWSER_KEY_STORAGE) || "";
-          if (saved) {
-            browserApiKey = saved;
-            authState.api_connected = true;
-            authState.api_key_hint = maskKey(saved);
-          }
-        } catch (e) {}
-      }
-
-      function saveBrowserApiKey(key) {
-        try {
-          if (key) localStorage.setItem(BROWSER_KEY_STORAGE, key);
-          else localStorage.removeItem(BROWSER_KEY_STORAGE);
-        } catch (e) {}
-      }
-
       async function fetchAuthStatus() {
         if (!HAS_LOCAL_SERVER) {
-          loadBrowserApiKey();
+          try {
+            var savedKey = localStorage.getItem(BROWSER_KEY_STORAGE) || "";
+            if (savedKey) {
+              browserApiKey = savedKey;
+              authState.api_connected = true;
+              authState.api_key_hint = maskKey(savedKey);
+            }
+          } catch (e) {}
+          var engSel = document.getElementById("videoEnginePref");
+          if (engSel) engSel.value = "api_first";
           renderAuthUI();
           return;
         }
@@ -1462,7 +1420,7 @@
               throw new Error((errJson.error && errJson.error.message) || "API key không hợp lệ hoặc chưa bật quyền.");
             }
             browserApiKey = key;
-            saveBrowserApiKey(key);
+            try { localStorage.setItem(BROWSER_KEY_STORAGE, key); } catch (e) {}
             authState.api_connected = true;
             authState.api_key_hint = maskKey(key);
           }
@@ -1479,11 +1437,11 @@
       document.getElementById("clearApiKeyBtn").addEventListener("click", async function () {
         if (!HAS_LOCAL_SERVER) {
           browserApiKey = "";
-          saveBrowserApiKey("");
+          try { localStorage.removeItem(BROWSER_KEY_STORAGE); } catch (e) {}
           authState.api_connected = false;
           authState.api_key_hint = "";
           renderAuthUI();
-          setInlineStatus("apiKeyMessage", "Đã xóa API key khỏi trình duyệt.", "");
+          setInlineStatus("apiKeyMessage", "Đã xóa API key khỏi phiên hiện tại.", "");
           return;
         }
         try {
@@ -1529,6 +1487,12 @@
       });
 
       document.getElementById("flowLogoutBtn").addEventListener("click", async function () {
+        if (!HAS_LOCAL_SERVER) {
+          authState.flow_logged_in = false;
+          renderAuthUI();
+          setInlineStatus("flowSessionMessage", "Đã đăng xuất Google Flow.", "");
+          return;
+        }
         try {
           var resp = await fetch("/api/auth/flow-logout", { method: "POST" });
           if (resp.ok) {
@@ -1618,6 +1582,12 @@
       });
 
             document.getElementById("museLogoutBtn").addEventListener("click", async function () {
+        if (!HAS_LOCAL_SERVER) {
+          authState.muse_logged_in = false;
+          renderAuthUI();
+          setInlineStatus("museSessionMessage", "Đã đăng xuất Muse AI.", "");
+          return;
+        }
         try {
           var resp = await fetch("/api/auth/muse-logout", { method: "POST" });
           if (resp.ok) {
@@ -1633,6 +1603,15 @@
       document.getElementById("saveMuseKeyBtn").addEventListener("click", async function () {
         var key = getValue("museApiKeyInput");
         var url = getValue("museUrlInput");
+        if (!HAS_LOCAL_SERVER) {
+          authState.muse_api_connected = !!key;
+          authState.muse_api_key_hint = maskKey(key);
+          if (url) authState.muse_url = url;
+          document.getElementById("museApiKeyInput").value = "";
+          renderAuthUI();
+          setInlineStatus("museSessionMessage", key ? "Đã lưu Muse API key trên trình duyệt." : "Đã xóa Muse API key.", "success");
+          return;
+        }
         try {
           var resp = await fetch("/api/auth/muse-key", {
             method: "POST",
@@ -1949,10 +1928,6 @@
             result = await resp.json();
             if (!resp.ok) throw new Error(result.error || "Mắt AI lọc ảnh thất bại.");
           } else if (browserApiKey) {
-            var hasImageData = visionCandidates.some(function (c) { return !!c.data; });
-            if (!hasImageData) {
-              throw new Error("Trên bản Web, hãy bấm '+ Thêm nhiều ảnh' để chọn ảnh sản phẩm từ máy rồi lọc bằng Mắt AI.");
-            }
             var parts = [{
               text: "Bạn là Mắt AI chọn ảnh sản phẩm Shopee tốt nhất để tạo video AI (sản phẩm: " + prodName + "). Có " + visionCandidates.length + " ảnh đánh số từ 0 đến " + (visionCandidates.length - 1) + ". Chấm điểm 0-10: ưu tiên ảnh rõ sản phẩm, sạch đẹp, không dính khung đỏ Sale/Freeship/Voucher, không phải bảng size. Trả JSON: {\"best_index\": 0, \"items\": [{\"index\": 0, \"score\": 9.2, \"clean\": true, \"reason\": \"...\"}]}"
             }];
@@ -1972,9 +1947,7 @@
             });
             var gData = await gResp.json();
             if (!gResp.ok) throw new Error((gData.error && gData.error.message) || "Gemini Vision lỗi.");
-            var textCandidate = gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts && gData.candidates[0].content.parts[0] && gData.candidates[0].content.parts[0].text;
-            if (!textCandidate) throw new Error("Gemini Vision không trả về kết quả phân tích.");
-            var parsed = JSON.parse(textCandidate);
+            var parsed = JSON.parse(gData.candidates[0].content.parts[0].text);
             var map = {};
             (parsed.items || []).forEach(function (it) { map[it.index] = it; });
             result = {
@@ -2307,8 +2280,7 @@
                 type: "video",
                 aspect_ratio: jobItem.aspect_ratio === "16:9" ? "16:9" : "9:16",
                 resolution: jobItem.resolution || "720p",
-                duration: durSec + "s",
-                delivery: "uri"
+                duration: durSec + "s"
               }
             };
             if (jobItem.previous_interaction_id) reqBody.previous_interaction_id = jobItem.previous_interaction_id;
@@ -2330,34 +2302,13 @@
             if (videoPart.data) {
               blobUrl = base64ToBlobUrl(videoPart.data, videoPart.mime_type || "video/mp4");
             } else if (videoPart.uri) {
-              var fileMatch = String(videoPart.uri).match(/files\/([a-zA-Z0-9._-]+)/);
-              var fileId = fileMatch ? fileMatch[1].split(":")[0] : "";
-              if (fileId) {
-                jobItem.stage = "AI đang hoàn thiện tệp video MP4...";
-                renderVideoQueue();
-                for (var attempt = 0; attempt < 60; attempt++) {
-                  var stResp = await fetch(GEMINI_API_BASE + "/files/" + encodeURIComponent(fileId) + "?key=" + encodeURIComponent(browserApiKey));
-                  if (stResp.ok) {
-                    var fileInfo = await stResp.json();
-                    var fState = String(fileInfo.state || "").toUpperCase();
-                    if (fState === "ACTIVE") break;
-                    if (fState === "FAILED") throw new Error("Google AI báo quá trình dựng video thất bại.");
-                  }
-                  await new Promise(function (r) { window.setTimeout(r, 3000); });
-                }
-                jobItem.stage = "Đang tải tệp MP4...";
-                renderVideoQueue();
-                var dlFileResp = await fetch(GEMINI_API_BASE + "/files/" + encodeURIComponent(fileId) + ":download?alt=media&key=" + encodeURIComponent(browserApiKey));
-                if (!dlFileResp.ok) throw new Error("Không tải được MP4 từ Google AI.");
-                blobUrl = URL.createObjectURL(await dlFileResp.blob());
-              } else {
-                jobItem.stage = "Đang tải tệp MP4...";
-                renderVideoQueue();
-                var sep = videoPart.uri.indexOf("?") === -1 ? "?" : "&";
-                var dlResp = await fetch(videoPart.uri + sep + "key=" + encodeURIComponent(browserApiKey));
-                if (!dlResp.ok) throw new Error("Không tải được MP4 từ Google AI.");
-                blobUrl = URL.createObjectURL(await dlResp.blob());
-              }
+              jobItem.stage = "Đang tải tệp MP4...";
+              renderVideoQueue();
+              var sep = videoPart.uri.indexOf("?") === -1 ? "?" : "&";
+              var dlResp = await fetch(videoPart.uri + sep + "key=" + encodeURIComponent(browserApiKey));
+              if (!dlResp.ok) throw new Error("Không tải được MP4 từ Google AI.");
+              var blob = await dlResp.blob();
+              blobUrl = URL.createObjectURL(blob);
             } else {
               throw new Error("Không có dữ liệu MP4 trong phản hồi.");
             }
@@ -2549,11 +2500,6 @@
         renderVideoQueue();
 
         if (!options.skipOpenWindow) {
-          if (!HAS_LOCAL_SERVER) {
-            var targetWebUrl = isMuse ? (getValue("museUrlInput") || authState.muse_url) : (getValue("flowUrlInput") || authState.flow_url);
-            window.open(targetWebUrl, "_blank", "noopener");
-            return;
-          }
           try {
             var endpoint = isMuse ? "/api/auth/muse-login" : "/api/auth/flow-login";
             var bodyObj = isMuse
@@ -2704,13 +2650,12 @@
         }
         var importIntoBtn = event.target.closest("[data-import-into]");
         if (importIntoBtn) {
-          var slot = videoQueue.find(function (v) { return v.localId === importIntoBtn.getAttribute("data-import-into"); });
-          if (!slot) return;
           if (!HAS_LOCAL_SERVER) {
-            pendingSlotImportId = slot.localId;
-            document.getElementById("slotVideoFileInput").click();
+            document.getElementById("videoFileInput").click();
             return;
           }
+          var slot = videoQueue.find(function (v) { return v.localId === importIntoBtn.getAttribute("data-import-into"); });
+          if (!slot) return;
           try {
             var resp = await fetch("/api/videos/import-latest", { method: "POST" });
             var data = await resp.json();
@@ -2727,22 +2672,11 @@
         }
       });
 
-      document.getElementById("slotVideoFileInput").addEventListener("change", function () {
-        var input = document.getElementById("slotVideoFileInput");
-        var file = input.files && input.files[0];
-        var slot = videoQueue.find(function (v) { return v.localId === pendingSlotImportId; });
-        pendingSlotImportId = "";
-        input.value = "";
-        if (!file || !slot) return;
-        slot.status = "completed";
-        slot.displayProgress = 100;
-        slot.video_url = URL.createObjectURL(file);
-        slot.filename = file.name;
-        slot.stage = "Đã nạp";
-        renderVideoQueue();
-      });
-
       document.getElementById("importLatestDownloadBtn").addEventListener("click", async function () {
+        if (!HAS_LOCAL_SERVER) {
+          document.getElementById("videoFileInput").click();
+          return;
+        }
         try {
           var resp = await fetch("/api/videos/import-latest", { method: "POST" });
           var data = await resp.json();
@@ -3105,7 +3039,7 @@
             var fallbackProd = {
               title: titleFromShopeeUrl(links[i]),
               description: "",
-              warning: "Bản Web GitHub: đã tự tách tên sản phẩm từ link Shopee (bạn có thể sửa prompt hoặc thêm ảnh SP)."
+              warning: "Đang chạy trực tiếp trên Canvas — đã tự tách tên sản phẩm từ link Shopee."
             };
             var cProj = buildProject(fallbackProd, links[i]);
             loadedProjects.push(cProj);
