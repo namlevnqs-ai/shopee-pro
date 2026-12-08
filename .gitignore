@@ -1,0 +1,22 @@
+# Private local config & secrets (NEVER commit)
+clipmax_config.json
+*.env
+.env*
+
+# Browser session profiles & cookies
+flow_profile/
+muse_profile/
+shopee_profile/
+
+# Generated videos & logs
+generated_videos/
+shopee_pro_log.txt
+*.log
+
+# Python / Windows / Drive temp files
+__pycache__/
+*.py[cod]
+.tmp.drivedownload/
+.tmp.driveupload/
+desktop.ini
+Thumbs.db
